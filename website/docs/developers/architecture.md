@@ -44,10 +44,10 @@ Because the staleness check compares against `lib/core.zsh`, **any change to the
 
 ### Build: `lib/core.zsh`
 
-`zflash::build` runs these steps:
+`zflash::build` runs `zflash::build::run` in a subshell, so nothing the spec or a sourced rc file does reaches the calling shell. The steps:
 
 1. **Reset build state.** Global arrays: `_zflash_fpath`, `_zflash_sync`, `_zflash_defer`, `_zflash_repos`, `_zflash_eval_cmd`, `_zflash_eval_out`; scalars `_zflash_omz`, `_zflash_errors`.
-2. **Source the spec** with `_zflash_building=1`. Each spec verb goes through `zflash::main` into `zflash::spec::add` (for `load`, `defer`, `fpath`) or `zflash::spec::eval`. These resolve repos (`zflash::repo`), clone them (`zflash::clone`), detect plugin files (`zflash::detect`), collect completion dirs (`zflash::add_fpath_dir`), and append **items** to the sync or defer list.
+2. **Source the spec** with `_zflash_building=1`. Each spec verb goes through `zflash::main` into `zflash::spec::add` (for `load`, `defer`, `fpath`) or `zflash::spec::eval`. These resolve repos (`zflash::repo`), clone them (`zflash::clone`), detect plugin files (`zflash::detect`), collect completion dirs (`zflash::add_fpath_dir`), and append **items** to the sync or defer list. A single local file given to `load` is sourced right after its item is recorded, so later `eval` commands and spec conditionals see the environment (`PATH` above all) that the init will have set by then.
 3. **Abort on errors.** Every `zflash::err` during a build increments `_zflash_errors`; if it's non-zero, the build stops before writing anything.
 4. **Add zsh-defer** if anything is deferred, and decide the compinit mode (`defer` falls back to `sync` when nothing is deferred).
 5. **Write the init** to a temporary file (`init.zsh.<pid>`) and `mv` it into place, so a crash never leaves a half-written init.

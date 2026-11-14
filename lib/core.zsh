@@ -133,7 +133,15 @@ zflash::spec::add() {  # <sync|defer|fpath> <repo> [path...]
     [[ $stage == fpath ]] && { zflash::err "'zflash fpath $spec': not a directory"; return 1 }
     (( $# )) && { zflash::err "'zflash $stage $spec': paths only apply to directories"; return 1 }
     zflash::spec::item $stage "f:$dir"
-    return
+    # A `load`ed rc file (exports, options) is also sourced now, so the rest
+    # of the spec sees the environment the init will have at that point: a
+    # build started by `zflash boot` runs before the init has set PATH, and
+    # `zflash eval 'starship init zsh'` or `(( $+commands[zoxide] ))` would
+    # not find tools outside the inherited PATH. The build runs in a subshell
+    # (zflash::build), so none of it reaches the calling shell. Last statement
+    # on purpose: the file may assign names that are local here.
+    [[ $stage == sync ]] && source "$dir"
+    return 0
   fi
 
   if [[ -f $dir/oh-my-zsh.sh && $# -eq 0 ]]; then
@@ -200,7 +208,11 @@ zflash::omz_base() {  # <dir> <stage>
 
 # ── build ────────────────────────────────────────────────────────────────────
 
-zflash::build() {
+# The work happens in a subshell: evaluating the spec sources the `load`ed rc
+# files (see zflash::spec::add), which must not touch the calling shell twice.
+zflash::build() { ( zflash::build::run ) }
+
+zflash::build::run() {
   [[ -n $ZFLASH_SPEC ]] || { zflash::err "no spec file; put 'zflash boot <spec>' in your .zshrc"; return 1 }
   [[ -r $ZFLASH_SPEC ]] || { zflash::err "cannot read spec: $ZFLASH_SPEC"; return 1 }
   command mkdir -p -- "$ZFLASH_CACHE" "$ZFLASH_REPOS" || return 1

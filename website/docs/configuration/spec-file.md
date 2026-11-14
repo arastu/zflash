@@ -35,6 +35,8 @@ zflash defer ~/.zsh/functions
 
 Source the plugin **before the first prompt**, synchronously. Use it only for what must exist when the prompt is drawn: options, exports, key bindings you need instantly, and the prompt.
 
+A single local file given to `load` (your exports or options) is **also sourced during the build**, in a subshell, so the lines below it see the same environment the init will have at that point. Put the file that sets `PATH` above any `zflash eval` or `$+commands` check that depends on it; a build triggered by a new shell otherwise runs with only the `PATH` that shell inherited. Nothing from the build leaks into your shell. Plugins and files loaded with `defer` are not sourced at build time.
+
 ### `zflash defer <repo> [path ...]`
 
 Source the plugin **after the first prompt**, when the line editor is idle. Deferred items run in spec order, after compinit. Most plugins belong here.

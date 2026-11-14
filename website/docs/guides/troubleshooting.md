@@ -26,7 +26,7 @@ zflash: build aborted after 1 error(s); existing init left unchanged
 | `not found: <path>` | A `[path]` doesn't exist in the repo. Check spelling (`plugins/gti`?) or whether the plugin was moved upstream. |
 | `no such path: <path>` | A local file or directory in the spec doesn't exist. |
 | `cannot resolve '<spec>'` | A bare word such as `zflash defer aliases`. Use `owner/repo`, a URL, or a path starting with `~`, `/` or `./`. |
-| `eval failed (exit N): <cmd>` | The `zflash eval` command failed. Is the tool installed and on `PATH` when the build runs? |
+| `eval failed (exit N): <cmd>` | The `zflash eval` command failed. Is the tool installed and on `PATH` when the build runs? A build started by a new shell only has the `PATH` set so far: `zflash load` the file that sets `PATH` above the `eval` line. |
 | `eval produced no output: <cmd>` | The command ran but printed nothing; check it in a terminal. |
 | `'zflash fpath <spec>': not a directory` | `fpath` needs a directory, not a file. |
 | `'zflash <verb> <file>': paths only apply to directories` | You passed `[path]` arguments after a single local file. |
